@@ -1,0 +1,545 @@
+[
+  {
+    "id": "stu_0001",
+    "name": "罗磊斌",
+    "studentNumber": "202401001",
+    "classId": "class_001",
+    "grade": 2,
+    "transferHistory": [
+      {
+        "fromClassId": "class_002",
+        "toClassId": "class_001",
+        "date": "2026-02-27"
+      }
+    ]
+  },
+  {
+    "id": "stu_0002",
+    "name": "李刚",
+    "studentNumber": "202401002",
+    "classId": "class_001",
+    "grade": 2
+  },
+  {
+    "id": "stu_0003",
+    "name": "徐桂英辉",
+    "studentNumber": "202401003",
+    "classId": "class_001",
+    "grade": 2
+  },
+  {
+    "id": "stu_0004",
+    "name": "吴静洋",
+    "studentNumber": "202401004",
+    "classId": "class_001",
+    "grade": 2
+  },
+  {
+    "id": "stu_0005",
+    "name": "赵超",
+    "studentNumber": "202401005",
+    "classId": "class_001",
+    "grade": 2
+  },
+  {
+    "id": "stu_0006",
+    "name": "马霞",
+    "studentNumber": "202401006",
+    "classId": "class_001",
+    "grade": 2
+  },
+  {
+    "id": "stu_0007",
+    "name": "马勇明",
+    "studentNumber": "202401007",
+    "classId": "class_001",
+    "grade": 2
+  },
+  {
+    "id": "stu_0008",
+    "name": "马强明",
+    "studentNumber": "202401008",
+    "classId": "class_001",
+    "grade": 2
+  },
+  {
+    "id": "stu_0009",
+    "name": "徐磊勇",
+    "studentNumber": "202401009",
+    "classId": "class_001",
+    "grade": 2
+  },
+  {
+    "id": "stu_0010",
+    "name": "郭杰鑫",
+    "studentNumber": "202401010",
+    "classId": "class_001",
+    "grade": 2
+  },
+  {
+    "id": "stu_0011",
+    "name": "吴伟娜",
+    "studentNumber": "202401011",
+    "classId": "class_001",
+    "grade": 2
+  },
+  {
+    "id": "stu_0012",
+    "name": "刘艳平",
+    "studentNumber": "202401012",
+    "classId": "class_001",
+    "grade": 2
+  },
+  {
+    "id": "stu_0013",
+    "name": "陈斌斌",
+    "studentNumber": "202401013",
+    "classId": "class_001",
+    "grade": 2
+  },
+  {
+    "id": "stu_0014",
+    "name": "陈秀英刚",
+    "studentNumber": "202401014",
+    "classId": "class_001",
+    "grade": 2
+  },
+  {
+    "id": "stu_0015",
+    "name": "黄文",
+    "studentNumber": "202401015",
+    "classId": "class_001",
+    "grade": 2
+  },
+  {
+    "id": "stu_0016",
+    "name": "杨文",
+    "studentNumber": "202401016",
+    "classId": "class_001",
+    "grade": 2
+  },
+  {
+    "id": "stu_0017",
+    "name": "周磊",
+    "studentNumber": "202401017",
+    "classId": "class_001",
+    "grade": 2
+  },
+  {
+    "id": "stu_0018",
+    "name": "徐霞",
+    "studentNumber": "202401018",
+    "classId": "class_001",
+    "grade": 2
+  },
+  {
+    "id": "stu_0019",
+    "name": "陈秀英涛",
+    "studentNumber": "202401019",
+    "classId": "class_001",
+    "grade": 2
+  },
+  {
+    "id": "stu_0020",
+    "name": "罗斌敏",
+    "studentNumber": "202401020",
+    "classId": "class_001",
+    "grade": 2
+  },
+  {
+    "id": "stu_0021",
+    "name": "孙斌",
+    "studentNumber": "202401021",
+    "classId": "class_001",
+    "grade": 2
+  },
+  {
+    "id": "stu_0022",
+    "name": "高娜玲",
+    "studentNumber": "202401022",
+    "classId": "class_001",
+    "grade": 2
+  },
+  {
+    "id": "stu_0023",
+    "name": "张静",
+    "studentNumber": "202401023",
+    "classId": "class_001",
+    "grade": 2
+  },
+  {
+    "id": "stu_0024",
+    "name": "陈桂英秀英",
+    "studentNumber": "202401024",
+    "classId": "class_001",
+    "grade": 2
+  },
+  {
+    "id": "stu_0025",
+    "name": "李玲",
+    "studentNumber": "202401025",
+    "classId": "class_001",
+    "grade": 2
+  },
+  {
+    "id": "stu_0026",
+    "name": "孙斌玲",
+    "studentNumber": "202402001",
+    "classId": "class_002",
+    "grade": 2,
+    "leaveStartDate": "2026-03-25",
+    "leaveEndDate": "2026-04-04"
+  },
+  {
+    "id": "stu_0027",
+    "name": "黄敏",
+    "studentNumber": "202402002",
+    "classId": "class_002",
+    "grade": 2
+  },
+  {
+    "id": "stu_0028",
+    "name": "赵霞秀英",
+    "studentNumber": "202402003",
+    "classId": "class_002",
+    "grade": 2
+  },
+  {
+    "id": "stu_0029",
+    "name": "杨斌",
+    "studentNumber": "202402004",
+    "classId": "class_002",
+    "grade": 2
+  },
+  {
+    "id": "stu_0030",
+    "name": "高磊斌",
+    "studentNumber": "202402005",
+    "classId": "class_002",
+    "grade": 2
+  },
+  {
+    "id": "stu_0031",
+    "name": "郭桂英强",
+    "studentNumber": "202402006",
+    "classId": "class_002",
+    "grade": 2
+  },
+  {
+    "id": "stu_0032",
+    "name": "罗强",
+    "studentNumber": "202402007",
+    "classId": "class_002",
+    "grade": 2
+  },
+  {
+    "id": "stu_0033",
+    "name": "张明",
+    "studentNumber": "202402008",
+    "classId": "class_002",
+    "grade": 2
+  },
+  {
+    "id": "stu_0034",
+    "name": "赵洋",
+    "studentNumber": "202402009",
+    "classId": "class_002",
+    "grade": 2
+  },
+  {
+    "id": "stu_0035",
+    "name": "孙伟",
+    "studentNumber": "202402010",
+    "classId": "class_002",
+    "grade": 2
+  },
+  {
+    "id": "stu_0036",
+    "name": "马辉平",
+    "studentNumber": "202402011",
+    "classId": "class_002",
+    "grade": 2
+  },
+  {
+    "id": "stu_0037",
+    "name": "何芳",
+    "studentNumber": "202402012",
+    "classId": "class_002",
+    "grade": 2
+  },
+  {
+    "id": "stu_0038",
+    "name": "何军",
+    "studentNumber": "202402013",
+    "classId": "class_002",
+    "grade": 2
+  },
+  {
+    "id": "stu_0039",
+    "name": "高刚静",
+    "studentNumber": "202402014",
+    "classId": "class_002",
+    "grade": 2
+  },
+  {
+    "id": "stu_0040",
+    "name": "郭磊辉",
+    "studentNumber": "202402015",
+    "classId": "class_002",
+    "grade": 2
+  },
+  {
+    "id": "stu_0041",
+    "name": "杨玲涛",
+    "studentNumber": "202402016",
+    "classId": "class_002",
+    "grade": 2
+  },
+  {
+    "id": "stu_0042",
+    "name": "郭敏",
+    "studentNumber": "202402017",
+    "classId": "class_002",
+    "grade": 2
+  },
+  {
+    "id": "stu_0043",
+    "name": "朱伟华",
+    "studentNumber": "202402018",
+    "classId": "class_002",
+    "grade": 2
+  },
+  {
+    "id": "stu_0044",
+    "name": "马文宇",
+    "studentNumber": "202402019",
+    "classId": "class_002",
+    "grade": 2
+  },
+  {
+    "id": "stu_0045",
+    "name": "马杰洋",
+    "studentNumber": "202402020",
+    "classId": "class_002",
+    "grade": 2
+  },
+  {
+    "id": "stu_0046",
+    "name": "杨桂英波",
+    "studentNumber": "202402021",
+    "classId": "class_002",
+    "grade": 2
+  },
+  {
+    "id": "stu_0047",
+    "name": "黄艳",
+    "studentNumber": "202402022",
+    "classId": "class_002",
+    "grade": 2
+  },
+  {
+    "id": "stu_0048",
+    "name": "胡刚杰",
+    "studentNumber": "202402023",
+    "classId": "class_002",
+    "grade": 2
+  },
+  {
+    "id": "stu_0049",
+    "name": "刘娟华",
+    "studentNumber": "202402024",
+    "classId": "class_002",
+    "grade": 2
+  },
+  {
+    "id": "stu_0050",
+    "name": "张玲艳",
+    "studentNumber": "202402025",
+    "classId": "class_002",
+    "grade": 2
+  },
+  {
+    "id": "stu_0051",
+    "name": "陈平",
+    "studentNumber": "202402026",
+    "classId": "class_002",
+    "grade": 2
+  },
+  {
+    "id": "stu_0052",
+    "name": "高秀英洋",
+    "studentNumber": "202403001",
+    "classId": "class_003",
+    "grade": 2,
+    "leaveStartDate": "2026-02-18",
+    "leaveEndDate": "2026-03-15"
+  },
+  {
+    "id": "stu_0053",
+    "name": "周磊涛",
+    "studentNumber": "202403002",
+    "classId": "class_003",
+    "grade": 2
+  },
+  {
+    "id": "stu_0054",
+    "name": "张鑫",
+    "studentNumber": "202403003",
+    "classId": "class_003",
+    "grade": 2
+  },
+  {
+    "id": "stu_0055",
+    "name": "王杰",
+    "studentNumber": "202403004",
+    "classId": "class_003",
+    "grade": 2
+  },
+  {
+    "id": "stu_0056",
+    "name": "徐明",
+    "studentNumber": "202403005",
+    "classId": "class_003",
+    "grade": 2
+  },
+  {
+    "id": "stu_0057",
+    "name": "马霞桂英",
+    "studentNumber": "202403006",
+    "classId": "class_003",
+    "grade": 2
+  },
+  {
+    "id": "stu_0058",
+    "name": "朱斌芳",
+    "studentNumber": "202403007",
+    "classId": "class_003",
+    "grade": 2
+  },
+  {
+    "id": "stu_0059",
+    "name": "胡华",
+    "studentNumber": "202403008",
+    "classId": "class_003",
+    "grade": 2
+  },
+  {
+    "id": "stu_0060",
+    "name": "杨明静",
+    "studentNumber": "202403009",
+    "classId": "class_003",
+    "grade": 2
+  },
+  {
+    "id": "stu_0061",
+    "name": "黄斌",
+    "studentNumber": "202403010",
+    "classId": "class_003",
+    "grade": 2
+  },
+  {
+    "id": "stu_0062",
+    "name": "陈秀英芳",
+    "studentNumber": "202403011",
+    "classId": "class_003",
+    "grade": 2
+  },
+  {
+    "id": "stu_0063",
+    "name": "刘霞",
+    "studentNumber": "202403012",
+    "classId": "class_003",
+    "grade": 2
+  },
+  {
+    "id": "stu_0064",
+    "name": "周洋",
+    "studentNumber": "202403013",
+    "classId": "class_003",
+    "grade": 2
+  },
+  {
+    "id": "stu_0065",
+    "name": "胡宇超",
+    "studentNumber": "202403014",
+    "classId": "class_003",
+    "grade": 2
+  },
+  {
+    "id": "stu_0066",
+    "name": "徐鑫",
+    "studentNumber": "202403015",
+    "classId": "class_003",
+    "grade": 2
+  },
+  {
+    "id": "stu_0067",
+    "name": "胡霞",
+    "studentNumber": "202403016",
+    "classId": "class_003",
+    "grade": 2
+  },
+  {
+    "id": "stu_0068",
+    "name": "郭芳",
+    "studentNumber": "202403017",
+    "classId": "class_003",
+    "grade": 2
+  },
+  {
+    "id": "stu_0069",
+    "name": "朱桂英文",
+    "studentNumber": "202403018",
+    "classId": "class_003",
+    "grade": 2
+  },
+  {
+    "id": "stu_0070",
+    "name": "罗勇超",
+    "studentNumber": "202403019",
+    "classId": "class_003",
+    "grade": 2
+  },
+  {
+    "id": "stu_0071",
+    "name": "杨丽",
+    "studentNumber": "202403020",
+    "classId": "class_003",
+    "grade": 2
+  },
+  {
+    "id": "stu_0072",
+    "name": "周桂英斌",
+    "studentNumber": "202403021",
+    "classId": "class_003",
+    "grade": 2
+  },
+  {
+    "id": "stu_0073",
+    "name": "赵秀英",
+    "studentNumber": "202403022",
+    "classId": "class_003",
+    "grade": 2
+  },
+  {
+    "id": "stu_0074",
+    "name": "吴宇",
+    "studentNumber": "202403023",
+    "classId": "class_003",
+    "grade": 2
+  },
+  {
+    "id": "stu_0075",
+    "name": "吴桂英",
+    "studentNumber": "202403024",
+    "classId": "class_003",
+    "grade": 2
+  },
+  {
+    "id": "stu_0076",
+    "name": "李斌",
+    "studentNumber": "202403025",
+    "classId": "class_003",
+    "grade": 2
+  }
+]

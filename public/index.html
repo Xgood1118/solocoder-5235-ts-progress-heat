@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>知识点掌握热力图</title>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      background: #f5f7fa;
+      color: #333;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px 30px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .header h1 {
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+
+    .header p {
+      opacity: 0.9;
+      font-size: 14px;
+    }
+
+    .controls {
+      background: white;
+      padding: 16px 30px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid #e8e8e8;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .control-group label {
+      font-weight: 500;
+      font-size: 14px;
+      color: #555;
+      white-space: nowrap;
+    }
+
+    select, input[type="date"] {
+      padding: 8px 12px;
+      border: 1px solid #d9d9d9;
+      border-radius: 6px;
+      font-size: 14px;
+      background: white;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    select:hover, input[type="date"]:hover {
+      border-color: #667eea;
+    }
+
+    select:focus, input[type="date"]:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .time-buttons {
+      display: flex;
+      gap: 4px;
+    }
+
+    .time-btn {
+      padding: 8px 16px;
+      border: 1px solid #d9d9d9;
+      background: white;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.2s;
+    }
+
+    .time-btn:hover {
+      border-color: #667eea;
+      color: #667eea;
+    }
+
+    .time-btn.active {
+      background: #667eea;
+      color: white;
+      border-color: #667eea;
+    }
+
+    .main-content {
+      padding: 20px 30px;
+    }
+
+    .section {
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: #333;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-title::before {
+      content: '';
+      width: 4px;
+      height: 18px;
+      background: #667eea;
+      border-radius: 2px;
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .chart-container {
+      width: 100%;
+      height: 600px;
+    }
+
+    .chart-container.small {
+      height: 350px;
+    }
+
+    .heatmap-wrapper {
+      position: relative;
+    }
+
+    .legend-info {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: #666;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-color {
+      width: 20px;
+      height: 16px;
+      border-radius: 3px;
+      border: 1px solid #e0e0e0;
+    }
+
+    .stats-cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    .stat-card h3 {
+      font-size: 13px;
+      color: #888;
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .stat-card .value {
+      font-size: 28px;
+      font-weight: 700;
+      color: #333;
+    }
+
+    .stat-card .value .unit {
+      font-size: 14px;
+      color: #999;
+      font-weight: 400;
+      margin-left: 4px;
+    }
+
+    .ranking-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .ranking-column h4 {
+      font-size: 15px;
+      margin-bottom: 12px;
+      color: #555;
+    }
+
+    .ranking-column.hot h4 {
+      color: #ee6666;
+    }
+
+    .ranking-column.cold h4 {
+      color: #5470c6;
+    }
+
+    .ranking-item {
+      display: flex;
+      align-items: center;
+      padding: 10px 12px;
+      margin-bottom: 6px;
+      background: #f9f9f9;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+
+    .rank-badge {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ddd;
+      color: white;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 10px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .hot .rank-badge {
+      background: linear-gradient(135deg, #ee6666, #c23531);
+    }
+
+    .cold .rank-badge {
+      background: linear-gradient(135deg, #5470c6, #2f4554);
+    }
+
+    .ranking-item .name {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ranking-item .score {
+      font-weight: 600;
+      color: #333;
+    }
+
+    .suggestions-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .suggestion-item {
+      display: flex;
+      padding: 14px 16px;
+      border-radius: 8px;
+      border-left: 4px solid #ddd;
+      background: #fafafa;
+    }
+
+    .suggestion-item.strengthen {
+      border-left-color: #ee6666;
+      background: #fef6f6;
+    }
+
+    .suggestion-item.maintain {
+      border-left-color: #91cc75;
+      background: #f6fbf4;
+    }
+
+    .suggestion-item.challenge {
+      border-left-color: #5470c6;
+      background: #f5f8fc;
+    }
+
+    .suggestion-type {
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .strengthen .suggestion-type { color: #ee6666; }
+    .maintain .suggestion-type { color: #52c41a; }
+    .challenge .suggestion-type { color: #5470c6; }
+
+    .suggestion-name {
+      font-size: 14px;
+      color: #333;
+      margin-bottom: 4px;
+    }
+
+    .suggestion-reason {
+      font-size: 12px;
+      color: #888;
+    }
+
+    .suggestion-metrics {
+      font-size: 12px;
+      color: #999;
+      margin-top: 6px;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+    }
+
+    .modal {
+      background: white;
+      border-radius: 12px;
+      width: 500px;
+      max-width: 90vw;
+      max-height: 80vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    }
+
+    .modal-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-header h3 {
+      font-size: 18px;
+    }
+
+    .modal-close {
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: #f5f5f5;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 18px;
+      color: #888;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      background: #e8e8e8;
+      color: #333;
+    }
+
+    .modal-body {
+      padding: 20px 24px;
+    }
+
+    .detail-section {
+      margin-bottom: 16px;
+    }
+
+    .detail-section h4 {
+      font-size: 14px;
+      color: #555;
+      margin-bottom: 8px;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .detail-item {
+      padding: 10px 12px;
+      background: #f9f9f9;
+      border-radius: 6px;
+    }
+
+    .detail-item .label {
+      font-size: 12px;
+      color: #999;
+      margin-bottom: 4px;
+    }
+
+    .detail-item .value {
+      font-size: 16px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .grinding-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      background: #faad14;
+      color: white;
+      font-size: 11px;
+      border-radius: 4px;
+      margin-left: 8px;
+    }
+
+    .view-switcher {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .view-tab {
+      padding: 8px 20px;
+      border: 1px solid #d9d9d9;
+      background: white;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+
+    .view-tab:hover {
+      border-color: #667eea;
+      color: #667eea;
+    }
+
+    .view-tab.active {
+      background: #667eea;
+      color: white;
+      border-color: #667eea;
+    }
+
+    .diff-tag {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .diff-tag.positive {
+      background: #fef0f0;
+      color: #f56c6c;
+    }
+
+    .diff-tag.negative {
+      background: #f0f9eb;
+      color: #67c23a;
+    }
+
+    @media (max-width: 1200px) {
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+      .stats-cards {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>📊 知识点掌握热力图</h1>
+    <p>一眼看清孩子的学习情况，助力高效学习</p>
+  </div>
+
+  <div class="controls">
+    <div class="control-group">
+      <label>选择学员:</label>
+      <select id="studentSelect" style="min-width: 180px;">
+        <option value="">加载中...</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label>时间范围:</label>
+      <div class="time-buttons">
+        <button class="time-btn" data-range="7">最近7天</button>
+        <button class="time-btn active" data-range="30">最近30天</button>
+        <button class="time-btn" data-range="90">最近90天</button>
+        <button class="time-btn" data-range="semester">本学期</button>
+        <button class="time-btn" data-range="custom">自定义</button>
+      </div>
+    </div>
+
+    <div class="control-group" id="customDateGroup" style="display: none;">
+      <input type="date" id="startDate">
+      <span>至</span>
+      <input type="date" id="endDate">
+    </div>
+
+    <div class="control-group">
+      <label>视图:</label>
+      <div class="view-switcher" style="margin-bottom: 0;">
+        <button class="view-tab active" data-view="student">仅学员</button>
+        <button class="view-tab" data-view="comparison">对比班级</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="stats-cards" id="statsCards">
+      <div class="stat-card">
+        <h3>总学习时长</h3>
+        <div class="value" id="totalDuration">--<span class="unit">分钟</span></div>
+      </div>
+      <div class="stat-card">
+        <h3>总答题数</h3>
+        <div class="value" id="totalAnswers">--<span class="unit">道</span></div>
+      </div>
+      <div class="stat-card">
+        <h3>平均正确率</h3>
+        <div class="value" id="avgAccuracy">--<span class="unit">%</span></div>
+      </div>
+      <div class="stat-card">
+        <h3>活跃知识点</h3>
+        <div class="value" id="activeKps">--<span class="unit">个</span></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">知识点掌握热力图</div>
+      <div class="legend-info">
+        <span>颜色越深表示学习时长越长：</span>
+        <div class="legend-item"><div class="legend-color" style="background: #ffffff;"></div> 0分钟</div>
+        <div class="legend-item"><div class="legend-color" style="background: #fff7e6;"></div> 1-15分钟</div>
+        <div class="legend-item"><div class="legend-color" style="background: #ffd666;"></div> 15-30分钟</div>
+        <div class="legend-item"><div class="legend-color" style="background: #ff8c00;"></div> 30-60分钟</div>
+        <div class="legend-item"><div class="legend-color" style="background: #c23531;"></div> 60+分钟</div>
+        <div class="legend-item"><span style="color: #999;">（点击格子查看详情）</span></div>
+      </div>
+      <div id="heatmapChart" class="chart-container"></div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="section">
+        <div class="section-title">时间分配（按知识点）</div>
+        <div id="pieChart" class="chart-container small"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">学习建议</div>
+        <div id="suggestionsList" class="suggestions-list" style="min-height: 300px; overflow-y: auto;">
+          <p style="color: #999; padding: 20px; text-align: center;">加载中...</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">班级知识点热度榜</div>
+      <div class="ranking-list">
+        <div class="ranking-column hot">
+          <h4>🔥 最热门 TOP 10</h4>
+          <div id="hotRanking">
+            <p style="color: #999; padding: 20px; text-align: center;">加载中...</p>
+          </div>
+        </div>
+        <div class="ranking-column cold">
+          <h4>❄️ 最冷门 TOP 10</h4>
+          <div id="coldRanking">
+            <p style="color: #999; padding: 20px; text-align: center;">加载中...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="detailModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">学习详情</h3>
+        <button class="modal-close" onclick="closeModal()">×</button>
+      </div>
+      <div class="modal-body" id="modalBody">
+        加载中...
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = '/api';
+    
+    let state = {
+      students: [],
+      knowledgePoints: [],
+      selectedStudentId: null,
+      selectedClassId: null,
+      dateRange: { start: null, end: null },
+      currentView: 'student',
+      heatmapData: [],
+      classAvgData: [],
+      comparisonData: [],
+      kpStats: [],
+      rankingData: null,
+      suggestions: []
+    };
+
+    let heatmapChart = null;
+    let pieChart = null;
+
+    function formatDate(date) {
+      return date.toISOString().split('T')[0];
+    }
+
+    function addDays(date, days) {
+      const result = new Date(date);
+      result.setDate(result.getDate() + days);
+      return result;
+    }
+
+    function getDateRange(rangeType) {
+      const end = new Date();
+      let start;
+
+      switch (rangeType) {
+        case '7':
+          start = addDays(end, -7);
+          break;
+        case '30':
+          start = addDays(end, -30);
+          break;
+        case '90':
+          start = addDays(end, -90);
+          break;
+        case 'semester':
+          start = new Date('2025-02-17');
+          break;
+        default:
+          start = addDays(end, -30);
+      }
+
+      return { start: formatDate(start), end: formatDate(end) };
+    }
+
+    async function fetchStudents() {
+      const res = await fetch(`${API_BASE}/students`);
+      state.students = await res.json();
+      renderStudentSelect();
+      if (state.students.length > 0) {
+        selectStudent(state.students[0].id);
+      }
+    }
+
+    async function fetchKnowledgePoints() {
+      const res = await fetch(`${API_BASE}/knowledge-points`);
+      state.knowledgePoints = await res.json();
+    }
+
+    async function fetchHeatmap() {
+      if (!state.selectedStudentId || !state.dateRange.start) return;
+      
+      const res = await fetch(
+        `${API_BASE}/heatmap/student/${state.selectedStudentId}?startDate=${state.dateRange.start}&endDate=${state.dateRange.end}`
+      );
+      state.heatmapData = await res.json();
+    }
+
+    async function fetchClassAverage() {
+      if (!state.selectedClassId || !state.dateRange.start) return;
+      
+      const res = await fetch(
+        `${API_BASE}/heatmap/class/${state.selectedClassId}/average?startDate=${state.dateRange.start}&endDate=${state.dateRange.end}`
+      );
+      state.classAvgData = await res.json();
+    }
+
+    async function fetchComparison() {
+      if (!state.selectedStudentId || !state.dateRange.start) return;
+      
+      const res = await fetch(
+        `${API_BASE}/comparison/${state.selectedStudentId}?startDate=${state.dateRange.start}&endDate=${state.dateRange.end}`
+      );
+      const data = await res.json();
+      state.comparisonData = data.comparison;
+    }
+
+    async function fetchKpStats() {
+      if (!state.selectedStudentId || !state.dateRange.start) return;
+      
+      const res = await fetch(
+        `${API_BASE}/stats/student/${state.selectedStudentId}/by-knowledge-point?startDate=${state.dateRange.start}&endDate=${state.dateRange.end}`
+      );
+      state.kpStats = await res.json();
+    }
+
+    async function fetchRanking() {
+      if (!state.selectedClassId || !state.dateRange.start) return;
+      
+      const res = await fetch(
+        `${API_BASE}/stats/class/${state.selectedClassId}/ranking?startDate=${state.dateRange.start}&endDate=${state.dateRange.end}`
+      );
+      state.rankingData = await res.json();
+    }
+
+    async function fetchSuggestions() {
+      if (!state.selectedStudentId || !state.dateRange.start) return;
+      
+      const res = await fetch(
+        `${API_BASE}/suggestions/${state.selectedStudentId}?startDate=${state.dateRange.start}&endDate=${state.dateRange.end}`
+      );
+      const data = await res.json();
+      state.suggestions = data.suggestions;
+    }
+
+    function renderStudentSelect() {
+      const select = document.getElementById('studentSelect');
+      select.innerHTML = '';
+      
+      const classes = {};
+      for (const s of state.students) {
+        if (!classes[s.classId]) classes[s.classId] = [];
+        classes[s.classId].push(s);
+      }
+
+      for (const [classId, students] of Object.entries(classes)) {
+        const optgroup = document.createElement('optgroup');
+        optgroup.label = `班级 ${classId}`;
+        students.forEach(s => {
+          const option = document.createElement('option');
+          option.value = s.id;
+          option.textContent = s.displayName;
+          optgroup.appendChild(option);
+        });
+        select.appendChild(optgroup);
+      }
+    }
+
+    function selectStudent(studentId) {
+      state.selectedStudentId = studentId;
+      const student = state.students.find(s => s.id === studentId);
+      if (student) {
+        state.selectedClassId = student.classId;
+      }
+      document.getElementById('studentSelect').value = studentId;
+      loadAllData();
+    }
+
+    async function loadAllData() {
+      await Promise.all([
+        fetchHeatmap(),
+        fetchClassAverage(),
+        fetchComparison(),
+        fetchKpStats(),
+        fetchRanking(),
+        fetchSuggestions()
+      ]);
+      
+      updateStats();
+      renderHeatmap();
+      renderPieChart();
+      renderRanking();
+      renderSuggestions();
+    }
+
+    function updateStats() {
+      let totalDuration = 0;
+      let totalAnswers = 0;
+      let totalAccuracyWeight = 0;
+      let weightedAccuracy = 0;
+      const activeKps = new Set();
+
+      for (const cell of state.heatmapData) {
+        if (cell.hasData) {
+          totalDuration += cell.durationMinutes;
+          totalAnswers += cell.answerCount;
+          if (cell.accuracy !== null) {
+            weightedAccuracy += cell.accuracy * cell.answerCount;
+            totalAccuracyWeight += cell.answerCount;
+          }
+          activeKps.add(cell.knowledgePointId);
+        }
+      }
+
+      document.getElementById('totalDuration').textContent = Math.round(totalDuration) + ' ';
+      document.getElementById('totalAnswers').textContent = totalAnswers + ' ';
+      document.getElementById('avgAccuracy').textContent = 
+        totalAccuracyWeight > 0 ? Math.round(weightedAccuracy / totalAccuracyWeight * 100) + ' ' : '-- ';
+      document.getElementById('activeKps').textContent = activeKps.size + ' ';
+    }
+
+    function getDurationColor(minutes) {
+      if (minutes <= 0) return '#ffffff';
+      if (minutes <= 15) return '#fff7e6';
+      if (minutes <= 30) return '#ffd666';
+      if (minutes <= 60) return '#ff8c00';
+      return '#c23531';
+    }
+
+    function renderHeatmap() {
+      if (!heatmapChart) {
+        heatmapChart = echarts.init(document.getElementById('heatmapChart'));
+        heatmapChart.on('click', function(params) {
+          if (params.componentType === 'series') {
+            handleHeatmapClick(params);
+          }
+        });
+      }
+
+      const dates = [...new Set(state.heatmapData.map(d => d.date))].sort();
+      
+      const mathKps = state.knowledgePoints.filter(kp => kp.subject === 'math')
+        .sort((a, b) => a.chapterOrder - b.chapterOrder || a.orderInChapter - b.orderInChapter);
+      const physicsKps = state.knowledgePoints.filter(kp => kp.subject === 'physics')
+        .sort((a, b) => a.chapterOrder - b.chapterOrder || a.orderInChapter - b.orderInChapter);
+      const englishKps = state.knowledgePoints.filter(kp => kp.subject === 'english')
+        .sort((a, b) => a.chapterOrder - b.chapterOrder || a.orderInChapter - b.orderInChapter);
+      
+      const allKps = [...mathKps, ...physicsKps, ...englishKps];
+      const kpIds = allKps.map(kp => kp.id);
+      const kpNames = allKps.map(kp => kp.name);
+
+      const dataMap = new Map();
+      for (const cell of state.heatmapData) {
+        dataMap.set(`${cell.date}_${cell.knowledgePointId}`, cell);
+      }
+
+      const classAvgMap = new Map();
+      for (const cell of state.classAvgData) {
+        classAvgMap.set(`${cell.date}_${cell.knowledgePointId}`, cell);
+      }
+
+      const series = [];
+
+      if (state.currentView === 'comparison') {
+        const classData = [];
+        for (let i = 0; i < dates.length; i++) {
+          for (let j = 0; j < kpIds.length; j++) {
+            const key = `${dates[i]}_${kpIds[j]}`;
+            const avgCell = classAvgMap.get(key);
+            const value = avgCell ? avgCell.avgDurationMinutes : 0;
+            classData.push([i, j, value]);
+          }
+        }
+
+        series.push({
+          name: '班级平均',
+          type: 'heatmap',
+          data: classData,
+          itemStyle: {
+            opacity: 0.3
+          },
+          tooltip: {
+            formatter: function(params) {
+              const date = dates[params.data[0]];
+              const kpId = kpIds[params.data[1]];
+              const key = `${date}_${kpId}`;
+              const cell = classAvgMap.get(key);
+              const kp = allKps.find(k => k.id === kpId);
+              return `
+                <strong>${kp ? kp.name : kpId}</strong><br/>
+                日期: ${date}<br/>
+                班级平均时长: ${cell ? cell.avgDurationMinutes.toFixed(1) : 0} 分钟<br/>
+                参与人数: ${cell ? cell.studentCount : 0} 人
+              `;
+            }
+          },
+          z: 1
+        });
+      }
+
+      const studentData = [];
+      for (let i = 0; i < dates.length; i++) {
+        for (let j = 0; j < kpIds.length; j++) {
+          const key = `${dates[i]}_${kpIds[j]}`;
+          const cell = dataMap.get(key);
+          const value = cell && cell.hasData ? cell.durationMinutes : -1;
+          studentData.push([i, j, value]);
+        }
+      }
+
+      series.push({
+        name: '学员学习时长',
+        type: 'heatmap',
+        data: studentData,
+        label: {
+          show: dates.length <= 30,
+          formatter: function(params) {
+            const date = dates[params.data[0]];
+            const kpId = kpIds[params.data[1]];
+            const key = `${date}_${kpId}`;
+            const cell = dataMap.get(key);
+            if (!cell || !cell.hasData) return '';
+            return `${cell.durationMinutes}分\n${cell.answerCount}题`;
+          },
+          fontSize: 10,
+          color: '#333'
+        },
+        emphasis: {
+          itemStyle: {
+            borderColor: '#333',
+            borderWidth: 2
+          }
+        },
+        tooltip: {
+          formatter: function(params) {
+            const date = dates[params.data[0]];
+            const kpId = kpIds[params.data[1]];
+            const key = `${date}_${kpId}`;
+            const cell = dataMap.get(key);
+            const kp = allKps.find(k => k.id === kpId);
+            const avgCell = classAvgMap.get(key);
+            
+            let html = `<strong>${kp ? kp.name : kpId}</strong><br/>`;
+            html += `日期: ${date}<br/>`;
+            
+            if (cell && cell.hasData) {
+              html += `学习时长: <strong>${cell.durationMinutes}</strong> 分钟<br/>`;
+              html += `答题数量: ${cell.answerCount} 道<br/>`;
+              if (cell.accuracy !== null) {
+                html += `正确率: ${Math.round(cell.accuracy * 100)}%<br/>`;
+              }
+              html += `错题数: ${cell.wrongCount} 道<br/>`;
+              if (cell.isGrinding) {
+                html += `<span style="color:#faad14;font-weight:bold;">⚠️ 可能是刷题记录</span><br/>`;
+              }
+            } else {
+              html += `<span style="color:#999;">今日无学习记录</span><br/>`;
+            }
+
+            if (state.currentView === 'comparison' && avgCell) {
+              const diff = (cell?.durationMinutes || 0) - avgCell.avgDurationMinutes;
+              const diffColor = diff > 0 ? '#f56c6c' : '#67c23a';
+              const diffSign = diff > 0 ? '+' : '';
+              html += `<br/>班级平均: ${avgCell.avgDurationMinutes.toFixed(1)} 分钟<br/>`;
+              html += `差异: <strong style="color:${diffColor}">${diffSign}${diff.toFixed(1)} 分钟</strong>`;
+            }
+
+            html += `<br/><br/><span style="color:#999;font-size:11px;">点击查看详情</span>`;
+            return html;
+          }
+        },
+        z: 2
+      });
+
+      if (state.currentView === 'comparison') {
+        const diffMarkData = [];
+        for (let i = 0; i < dates.length; i++) {
+          for (let j = 0; j < kpIds.length; j++) {
+            const key = `${dates[i]}_${kpIds[j]}`;
+            const cell = dataMap.get(key);
+            const avgCell = classAvgMap.get(key);
+            
+            if (cell && cell.hasData && avgCell) {
+              const diff = cell.durationMinutes - avgCell.avgDurationMinutes;
+              if (Math.abs(diff) >= 30) {
+                diffMarkData.push({
+                  coord: [i, j],
+                  value: diff > 0 ? `+${Math.round(diff)}` : `${Math.round(diff)}`,
+                  itemStyle: {
+                    color: diff > 0 ? 'rgba(194, 53, 49, 0.15)' : 'rgba(84, 112, 198, 0.15)'
+                  },
+                  label: {
+                    show: true,
+                    formatter: diff > 0 ? `+${Math.round(diff)}` : `${Math.round(diff)}`,
+                    color: diff > 0 ? '#c23531' : '#5470c6',
+                    fontSize: 11,
+                    fontWeight: 'bold',
+                    position: 'top'
+                  }
+                });
+              }
+            }
+          }
+        }
+
+        if (diffMarkData.length > 0) {
+          series.push({
+            name: '显著差异',
+            type: 'heatmap',
+            data: diffMarkData.map(d => [...d.coord, d.value]),
+            itemStyle: {
+              opacity: 0.4
+            },
+            z: 3,
+            tooltip: { show: false },
+            label: {
+              show: true,
+              position: 'top',
+              formatter: function(params) {
+                return params.data[2];
+              },
+              fontSize: 10,
+              fontWeight: 'bold',
+              color: function(params) {
+                return parseFloat(params.data[2]) > 0 ? '#c23531' : '#5470c6';
+              }
+            }
+          });
+        }
+      }
+
+      const subjectBreakpoints = [
+        { name: '数学', count: mathKps.length, color: '#ee6666' },
+        { name: '物理', count: physicsKps.length, color: '#91cc75' },
+        { name: '英语', count: englishKps.length, color: '#73c0de' }
+      ];
+
+      let yAxisCategories = [];
+      allKps.forEach((kp, idx) => {
+        yAxisCategories.push({
+          value: kp.name,
+          textStyle: {}
+        });
+      });
+
+      const option = {
+        tooltip: {
+          position: 'top',
+          trigger: 'item'
+        },
+        grid: {
+          left: 200,
+          right: 80,
+          top: 50,
+          bottom: 80
+        },
+        xAxis: {
+          type: 'category',
+          data: dates,
+          splitArea: { show: true },
+          axisLabel: {
+            rotate: 45,
+            fontSize: 10
+          }
+        },
+        yAxis: {
+          type: 'category',
+          data: kpNames,
+          splitArea: { show: true },
+          axisLabel: {
+            fontSize: 10,
+            interval: 0
+          }
+        },
+        visualMap: {
+          min: 0,
+          max: 60,
+          calculable: true,
+          orient: 'horizontal',
+          left: 'center',
+          bottom: 10,
+          inRange: {
+            color: ['#ffffff', '#fff7e6', '#ffd666', '#ff8c00', '#c23531']
+          },
+          text: ['高', '低'],
+          formatter: function(value) {
+            return Math.round(value) + '分钟';
+          }
+        },
+        series: series
+      };
+
+      heatmapChart.setOption(option);
+    }
+
+    function renderPieChart() {
+      if (!pieChart) {
+        pieChart = echarts.init(document.getElementById('pieChart'));
+      }
+
+      const top10 = state.kpStats.slice(0, 10);
+      const other = state.kpStats.slice(10);
+      const otherDuration = other.reduce((sum, s) => sum + s.totalDuration, 0);
+
+      const data = top10.map(s => ({
+        name: s.knowledgePointName,
+        value: Math.round(s.totalDuration)
+      }));
+
+      if (other.length > 0) {
+        data.push({
+          name: '其他知识点',
+          value: Math.round(otherDuration)
+        });
+      }
+
+      const subjectColors = {
+        math: '#ee6666',
+        physics: '#91cc75',
+        english: '#73c0de'
+      };
+
+      const colors = top10.map(s => subjectColors[s.subject] || '#999');
+      if (other.length > 0) colors.push('#ccc');
+
+      const option = {
+        tooltip: {
+          trigger: 'item',
+          formatter: '{b}: {c} 分钟 ({d}%)'
+        },
+        legend: {
+          orient: 'vertical',
+          right: 10,
+          top: 'center',
+          textStyle: {
+            fontSize: 11
+          }
+        },
+        series: [
+          {
+            name: '学习时长',
+            type: 'pie',
+            radius: ['40%', '70%'],
+            center: ['40%', '50%'],
+            avoidLabelOverlap: true,
+            itemStyle: {
+              borderRadius: 4,
+              borderColor: '#fff',
+              borderWidth: 2
+            },
+            label: {
+              show: false,
+              position: 'center'
+            },
+            emphasis: {
+              label: {
+                show: true,
+                fontSize: 16,
+                fontWeight: 'bold'
+              }
+            },
+            labelLine: {
+              show: false
+            },
+            data: data,
+            color: colors
+          }
+        ]
+      };
+
+      pieChart.setOption(option);
+    }
+
+    function renderRanking() {
+      if (!state.rankingData) return;
+
+      const hotContainer = document.getElementById('hotRanking');
+      const coldContainer = document.getElementById('coldRanking');
+
+      const hotHtml = state.rankingData.hottest.map((item, idx) => `
+        <div class="ranking-item" title="${item.knowledgePointName}">
+          <div class="rank-badge">${idx + 1}</div>
+          <div class="name">${item.knowledgePointName}</div>
+          <div class="score">${Math.round(item.totalDuration)}分</div>
+        </div>
+      `).join('');
+
+      const coldHtml = state.rankingData.coldest.map((item, idx) => `
+        <div class="ranking-item" title="${item.knowledgePointName}">
+          <div class="rank-badge">${idx + 1}</div>
+          <div class="name">${item.knowledgePointName}</div>
+          <div class="score">${Math.round(item.totalDuration)}分</div>
+        </div>
+      `).join('');
+
+      hotContainer.innerHTML = hotHtml || '<p style="color:#999;padding:20px;text-align:center;">暂无数据</p>';
+      coldContainer.innerHTML = coldHtml || '<p style="color:#999;padding:20px;text-align:center;">暂无数据</p>';
+    }
+
+    function renderSuggestions() {
+      const container = document.getElementById('suggestionsList');
+
+      if (state.suggestions.length === 0) {
+        container.innerHTML = '<p style="color: #999; padding: 20px; text-align: center;">暂无学习建议</p>';
+        return;
+      }
+
+      const typeLabels = {
+        strengthen: '需要加强',
+        maintain: '继续保持',
+        challenge: '挑战提升'
+      };
+
+      const html = state.suggestions.map(s => {
+        const metrics = [];
+        metrics.push(`${s.metrics.answerCount}道题`);
+        if (s.metrics.accuracy !== null) {
+          metrics.push(`正确率${Math.round(s.metrics.accuracy * 100)}%`);
+        }
+        metrics.push(`${Math.round(s.metrics.durationMinutes)}分钟`);
+
+        return `
+          <div class="suggestion-item ${s.type}">
+            <div style="flex: 1;">
+              <div class="suggestion-type">${typeLabels[s.type] || s.type}</div>
+              <div class="suggestion-name"><strong>${s.knowledgePointName}</strong></div>
+              <div class="suggestion-reason">${s.reason}</div>
+              <div class="suggestion-metrics">${metrics.join(' · ')}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = html;
+    }
+
+    function handleHeatmapClick(params) {
+      const dates = [...new Set(state.heatmapData.map(d => d.date))].sort();
+      const mathKps = state.knowledgePoints.filter(kp => kp.subject === 'math')
+        .sort((a, b) => a.chapterOrder - b.chapterOrder || a.orderInChapter - b.orderInChapter);
+      const physicsKps = state.knowledgePoints.filter(kp => kp.subject === 'physics')
+        .sort((a, b) => a.chapterOrder - b.chapterOrder || a.orderInChapter - b.orderInChapter);
+      const englishKps = state.knowledgePoints.filter(kp => kp.subject === 'english')
+        .sort((a, b) => a.chapterOrder - b.chapterOrder || a.orderInChapter - b.orderInChapter);
+      const allKps = [...mathKps, ...physicsKps, ...englishKps];
+
+      const date = dates[params.data[0]];
+      const kpId = allKps[params.data[1]].id;
+      
+      showDetailModal(date, kpId);
+    }
+
+    async function showDetailModal(date, kpId) {
+      const modal = document.getElementById('detailModal');
+      const title = document.getElementById('modalTitle');
+      const body = document.getElementById('modalBody');
+
+      const kp = state.knowledgePoints.find(k => k.id === kpId);
+      const student = state.students.find(s => s.id === state.selectedStudentId);
+
+      title.textContent = `${kp ? kp.name : kpId} - ${date}`;
+      body.innerHTML = '<p style="color:#999;text-align:center;padding:20px;">加载中...</p>';
+      modal.classList.add('show');
+
+      try {
+        const res = await fetch(
+          `${API_BASE}/activity-detail/${state.selectedStudentId}/${kpId}/${date}`
+        );
+        const data = await res.json();
+
+        let html = `
+          <div class="detail-section">
+            <h4>学习概况</h4>
+            <div class="detail-grid">
+              <div class="detail-item">
+                <div class="label">总时长</div>
+                <div class="value">${data.summary.totalDuration} 分钟</div>
+              </div>
+              <div class="detail-item">
+                <div class="label">答题数</div>
+                <div class="value">${data.summary.totalAnswers} 道</div>
+              </div>
+              <div class="detail-item">
+                <div class="label">错题数</div>
+                <div class="value">${data.summary.totalWrong} 道</div>
+              </div>
+              <div class="detail-item">
+                <div class="label">正确率</div>
+                <div class="value">
+                  ${data.summary.totalAnswers > 0 
+                    ? Math.round((1 - data.summary.totalWrong / data.summary.totalAnswers) * 100) + '%'
+                    : '--'}
+                </div>
+              </div>
+            </div>
+            ${data.summary.hasGrinding ? '<span class="grinding-badge">⚠️ 包含刷题记录</span>' : ''}
+          </div>
+        `;
+
+        if (data.activities && data.activities.length > 0) {
+          html += `
+            <div class="detail-section">
+              <h4>详细记录 (${data.activities.length}条)</h4>
+          `;
+          
+          data.activities.forEach((act, idx) => {
+            html += `
+              <div style="padding:10px 0; border-bottom:1px dashed #eee;">
+                <div style="font-weight:500;margin-bottom:6px;">第 ${idx + 1} 次学习 ${act.isGrinding ? '<span class="grinding-badge" style="margin-left:4px;">刷题</span>' : ''}</div>
+                <div style="font-size:13px;color:#666;">
+                  ${act.durationMinutes !== null ? `时长: ${act.durationMinutes}分钟` : '时长: 未知'} · 
+                  ${act.answerCount !== null ? `${act.answerCount}道题` : '答题数: 未知'} · 
+                  ${act.accuracy !== null ? `正确率${Math.round(act.accuracy * 100)}%` : '正确率: 未知'} · 
+                  ${act.wrongCount !== null ? `${act.wrongCount}道错题` : '错题数: 未知'}
+                </div>
+              </div>
+            `;
+          });
+
+          html += '</div>';
+        } else {
+          html += '<p style="color:#999;text-align:center;padding:20px;">当日无学习记录</p>';
+        }
+
+        body.innerHTML = html;
+      } catch (err) {
+        body.innerHTML = '<p style="color:red;text-align:center;padding:20px;">加载失败</p>';
+      }
+    }
+
+    function closeModal() {
+      document.getElementById('detailModal').classList.remove('show');
+    }
+
+    document.getElementById('studentSelect').addEventListener('change', function(e) {
+      selectStudent(e.target.value);
+    });
+
+    document.querySelectorAll('.time-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        
+        const range = this.dataset.range;
+        if (range === 'custom') {
+          document.getElementById('customDateGroup').style.display = 'flex';
+        } else {
+          document.getElementById('customDateGroup').style.display = 'none';
+          state.dateRange = getDateRange(range);
+          loadAllData();
+        }
+      });
+    });
+
+    document.querySelectorAll('.view-tab').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.view-tab').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        state.currentView = this.dataset.view;
+        renderHeatmap();
+      });
+    });
+
+    document.getElementById('startDate').addEventListener('change', updateCustomRange);
+    document.getElementById('endDate').addEventListener('change', updateCustomRange);
+
+    function updateCustomRange() {
+      const start = document.getElementById('startDate').value;
+      const end = document.getElementById('endDate').value;
+      if (start && end) {
+        state.dateRange = { start, end };
+        loadAllData();
+      }
+    }
+
+    document.getElementById('detailModal').addEventListener('click', function(e) {
+      if (e.target === this) {
+        closeModal();
+      }
+    });
+
+    window.addEventListener('resize', function() {
+      if (heatmapChart) heatmapChart.resize();
+      if (pieChart) pieChart.resize();
+    });
+
+    async function init() {
+      state.dateRange = getDateRange('30');
+      
+      await Promise.all([
+        fetchStudents(),
+        fetchKnowledgePoints()
+      ]);
+    }
+
+    init();
+  </script>
+</body>
+</html>
